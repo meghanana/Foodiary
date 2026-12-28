@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8d6e4">
+<link rel="manifest" href="/foodiary.webmanifest">
+<link rel="apple-touch-icon" href="/foodiary-app-180.png">
+<meta name="description" content="Save your favorite restaurants, café orders, and food photos in a personal journal.">
+<title>Foodiary</title>
+<link rel="stylesheet" href="style.css?v=board-photo-editing">
+<script type="module" src="app.js?v=board-photo-editing"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><rect x="5" y="3" width="15" height="18" rx="3"/><path d="M5 17h15M9 3v14m3-8h5m-5 3h3M3 7h4M3 13h4"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 11-8 11s-8-5-8-11a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M20.9 5.7a5.1 5.1 0 0 0-7.2 0L12 7.4l-1.7-1.7a5.1 5.1 0 0 0-7.2 7.2l1.7 1.7L12 22l7.2-7.4 1.7-1.7a5.1 5.1 0 0 0 0-7.2Z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="search-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M3 8h14v5a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM17 9h2a2.5 2.5 0 0 1 0 5h-2M2 21h19M8 5V2m5 3V2"/></symbol>
+<symbol id="food" viewBox="0 0 24 24"><path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v19m13 0V3c-4 0-5 5-5 10h5"/></symbol>
+<symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m7 19 7-7 5 5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4-.8L21 6l-4-4L4.8 15z"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+<symbol id="rating-heart" viewBox="0 0 32 32"><path fill="var(--rating-fill,none)" stroke="var(--rating-ink,#a74673)" stroke-width="2.5" d="M16 26.3 6.7 17a6.4 6.4 0 0 1 9.1-9l.2.2.2-.2a6.4 6.4 0 0 1 9.1 9Z"/></symbol>
+</svg>
+<header class="top"><div class="top-inner"><a class="brand" href="./" data-home><span class="brand-icon"><img src="foodiary-logo.png?v=mug" alt="" width="100" height="100"></span>Foodiary<span class="brand-period">.</span></a><div class="top-actions"><button class="secondary import-button" id="openImport" aria-label="Import Maps" title="Import Maps"><svg aria-hidden="true"><use href="#pin"/></svg><span>Import Maps</span></button><button class="primary" data-add><svg><use href="#plus"/></svg>Add a place</button></div></div></header>
+<nav class="site-tabs" aria-label="Foodiary pages">
+<a href="./" id="journalTab" data-home aria-current="page">Journal</a>
+<a href="?pick=1" id="pickTab">Pick for me</a>
+</nav>
+<main id="homePage">
+<section class="hero" aria-labelledby="headline">
+<div class="hero-copy"><h1 id="headline">Your food journal</h1><p>Keep track of where you ate, what you ordered,<br class="desktop"> and the spots you’d go back to.</p></div>
+</section>
+<div class="layout">
+<aside aria-label="Journal navigation">
+<nav class="side-panel"><h2>My journal</h2><button class="side-button" id="all" aria-pressed="true"><svg><use href="#book"/></svg>All places <span id="allCount"></span></button><button class="side-button" id="favorites" aria-pressed="false"><svg><use href="#heart"/></svg>Favorites <span id="favoriteCount"></span></button><button class="side-button" id="want" aria-pressed="false"><svg><use href="#pin"/></svg>Want to go <span id="wantCount"></span></button><button class="side-button" id="visited" aria-pressed="false"><svg><use href="#book"/></svg>I’ve been <span id="visitedCount"></span></button><div class="separator"></div><h2>Cities</h2><div id="cities"></div><label class="mobile-cities"><span>City</span><select id="mobileCity"><option value="">All cities</option></select></label></nav>
+<p class="local-note">Your diary saves to this browser.</p>
+</aside>
+<section class="collection" aria-labelledby="listTitle">
+<div class="section-title"><div><h2 id="listTitle" tabindex="-1">All places</h2><p id="resultCount" aria-live="polite"></p></div><div class="collection-actions"><button class="quiet" id="hideSamples" hidden>Hide examples</button><button type="button" class="secondary" id="selectPlaces" aria-pressed="false">Select places</button></div></div>
+<div class="filters">
+<label class="search"><svg><use href="#search-icon"/></svg><input id="search" type="search" aria-label="Search places or dishes" placeholder="Search places or dishes"></label>
+<select id="type" aria-label="Filter by type"><option value="">All types</option><option>Café</option><option>Food place</option></select>
+<select id="cuisine" aria-label="Filter by cuisine"><option value="">All cuisines</option></select>
+</div>
+<div class="bulk-toolbar" id="bulkToolbar" hidden>
+<label><input type="checkbox" id="selectVisible">Select visible</label><span id="selectionCount" role="status"></span>
+<div class="bulk-actions"><button type="button" class="secondary" id="bulkMove" disabled>Move selected</button><button type="button" class="secondary delete-restaurant" id="bulkDelete" disabled>Delete selected</button></div>
+</div>
+<div class="cards" id="cards"></div>
+<p class="error" id="pageError" role="alert"></p><p class="save-status" id="journalStatus" role="status"></p>
+</section>
+</div>
+</main>
+<main id="pickPage" class="pick-page" hidden>
+<section class="pick-panel" aria-labelledby="pickTitle">
+<form id="pickForm" class="pick-form">
+<h1 id="pickTitle" tabindex="-1">Pick for me</h1>
+<label class="pick-city">City<select id="pickCity"><option value="">All cities</option></select></label>
+<fieldset class="pick-modes">
+<legend>Where should we go?</legend>
+<label><input type="radio" name="pickMode" value="new">Somewhere new <span>From Want to go</span></label>
+<label><input type="radio" name="pickMode" value="old">An old favorite <span>Visited and rated 4 or higher</span></label>
+<label><input type="radio" name="pickMode" value="all" checked>Surprise me <span>From all saved places</span></label>
+</fieldset>
+<button class="primary pick-submit" type="submit">Pick for me</button>
+<p class="error" id="pickError" role="status"></p>
+</form>
+<div class="envelope-stage" id="pickStage">
+<article class="pick-letter" id="pickLetter" hidden>
+<h2 id="pickName"></h2><p id="pickDetails"></p>
+<div class="pick-links"><a class="secondary" id="pickEntry">Open diary</a><a class="secondary detail-link" id="pickMaps" target="_blank" rel="noopener noreferrer">Google Maps</a></div>
+</article>
+<div class="pixel-envelope" aria-hidden="true">
+<div class="envelope-back"></div><div class="envelope-front"></div><div class="envelope-flap"></div><div class="envelope-heart"></div>
+</div>
+<p class="sr-only" id="pickAnnouncement" role="status"></p>
+</div>
+</section>
+</main>
+<main id="placePage" class="place-page" hidden>
+<nav class="place-nav" aria-label="Restaurant page">
+<a class="secondary back-link" href="./" data-home><svg aria-hidden="true"><use href="#book"/></svg>Back to journal</a>
+<div class="place-nav-actions">
+<label class="visit-control" id="diaryVisitControl"><span>Visit status</span><select id="diaryVisit"><option value="">Unmarked</option><option value="want">Want to go</option><option value="visited">I’ve been</option></select></label>
+<a class="secondary detail-link" id="entryMaps" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#pin"/></svg>Google Maps</a>
+<button class="secondary" id="entryEdit" type="button" hidden><svg aria-hidden="true"><use href="#edit"/></svg>Edit place</button>
+<button class="secondary delete-restaurant" id="entryDelete" type="button" hidden><svg aria-hidden="true"><use href="#trash"/></svg>Delete restaurant</button>
+</div>
+</nav>
+<section class="diary-paper" aria-labelledby="diaryTitle">
+<header class="diary-heading">
+<h1 id="diaryTitle" tabindex="-1"></h1>
+<p id="diaryLocation" class="diary-location"></p>
+<div class="tags" id="diaryTags"></div>
+</header>
+<p id="missingPlace" hidden>This entry is unavailable in this browser.</p>
+<form id="diaryForm">
+<fieldset id="diaryRating" class="diary-rating">
+<legend>Your rating</legend>
+<div class="diary-rating-row"><div class="rating-stars" id="ratingStars"></div><button id="clearRating" class="quiet" type="button" hidden>Clear rating</button></div>
+</fieldset>
+<div class="diary-layout">
+<div class="diary-order"><label for="diaryOrder">What did you get?</label><textarea id="diaryOrder" rows="3" maxlength="500" placeholder="Write down your order…"></textarea></div>
+<section class="diary-board" aria-labelledby="diaryPhotoTitle">
+<div class="board-heading"><h2 id="diaryPhotoTitle">Add some pictures</h2><label class="upload diary-upload"><svg aria-hidden="true"><use href="#photo"/></svg>Add photos<input id="diaryUpload" type="file" accept="image/*" multiple aria-label="Add photos"></label></div>
+<div id="photoBoard" class="photo-board"></div>
+<div class="board-empty" id="boardEmpty"><svg aria-hidden="true"><use href="#photo"/></svg><p>Your photos will go here.</p></div>
+</section>
+<div class="diary-comments"><label for="diaryComments">Comments</label><textarea id="diaryComments" rows="5" maxlength="2000" placeholder="Write whatever you’d like to remember…"></textarea></div>
+</div>
+<div class="diary-actions"><p id="diaryStatus" role="status"></p><button type="submit" class="primary" id="diarySave">Save entry</button></div>
+</form>
+<p id="placeAttribution" class="local-note" hidden>Place details from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
+</section>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle">
+<form id="placeForm">
+<div class="dialog-heading"><h2 id="editorTitle">Add a place</h2><button type="button" class="icon-button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div>
+<div class="maps-field">
+<label for="mapsInput"><span>Google Maps link <span class="optional">(optional)</span></span></label>
+<div class="maps-row"><input id="mapsInput" name="maps" type="url" placeholder="Paste a Google Maps share link" maxlength="2048" aria-describedby="mapsStatus"><button class="secondary" id="fillFromMaps" type="button">Fill from link</button></div>
+<p class="maps-status" id="mapsStatus" role="status"></p>
+</div>
+<label>Place name<input name="name" placeholder="e.g. My favorite café" required maxlength="120"></label>
+<div class="form-row"><label>City<input name="city" placeholder="e.g. Boston" list="cityOptions" required maxlength="90"><datalist id="cityOptions"></datalist></label><label>Type<select name="type"><option>Café</option><option>Food place</option><option value="">Choose a type later</option></select></label></div>
+<label>Visit status<select name="visit"><option value="">Unmarked</option><option value="want">Want to go</option><option value="visited">I’ve been</option></select></label>
+<label>Cuisine<input name="cuisine" placeholder="e.g. Japanese, Bakery, Mexican" list="cuisineOptions" required maxlength="90"><datalist id="cuisineOptions"></datalist></label>
+<label>What did you get?<textarea name="order" rows="2" placeholder="What did you order?" maxlength="500"></textarea></label>
+<label>Comments <span class="optional">(optional)</span><textarea name="notes" rows="2" placeholder="What made it memorable?" maxlength="2000"></textarea></label>
+
+<div class="photo-field"><div>Food photos <span class="optional">(optional)</span></div><label class="upload"><svg><use href="#photo"/></svg>Choose photos<input type="file" id="upload" accept="image/*" multiple></label><div class="thumbs" id="thumbs"></div></div>
+<p class="error" id="formError" role="alert"></p>
+<div class="dialog-actions"><button type="button" class="danger" id="deletePlace" hidden>Delete restaurant</button><button class="primary" id="save" type="submit">Save place</button></div>
+</form>
+</dialog>
+<dialog class="image-editor" id="imageEditor" aria-labelledby="imageTitle">
+<form id="imageForm">
+<div class="dialog-heading"><h2 id="imageTitle">Adjust photo</h2><button class="icon-button" id="closeImageEditor" type="button" aria-label="Close image editor"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+<div class="image-editor-grid">
+<div>
+<div class="image-preview"><canvas id="imageCanvas" aria-label="Image preview"></canvas></div>
+<p id="imageHint" class="image-hint" role="status">Drag the image to move it, or use the position sliders.</p>
+</div>
+<fieldset id="imageControls" class="image-controls">
+<legend class="sr-only">Image adjustments</legend>
+<label>Zoom<input name="zoom" type="range" min="25" max="400" value="100"></label>
+<label>Horizontal position<input name="panX" type="range" min="-100" max="100" value="0"></label>
+<label>Vertical position<input name="panY" type="range" min="-100" max="100" value="0"></label>
+<label>Opacity<input name="opacity" type="range" min="0" max="100" value="100"></label>
+<div class="erase-controls"><label><input name="erase" type="checkbox">Make a color transparent</label>
+<div class="color-actions" id="imageColors" hidden><input name="color" type="color" value="#ffffff" aria-label="Color to make transparent"><button class="quiet" type="button" id="pickImageColor">Pick from photo</button></div>
+<label id="imageTolerance" hidden>Color tolerance<input name="tolerance" type="range" min="0" max="100" value="20"></label></div>
+<button class="quiet" id="resetImageAdjustments" type="button">Reset adjustments</button>
+</fieldset>
+</div>
+<p class="error" id="imageError" role="alert"></p>
+<div class="dialog-actions image-actions"><button class="primary" id="applyImage" type="submit">Apply changes</button></div>
+</form>
+</dialog>
+<dialog id="moveDialog" aria-labelledby="moveTitle">
+<form id="moveForm">
+<div class="dialog-heading"><h2 id="moveTitle">Move selected places</h2></div>
+<label class="move-field">Category<select id="moveField"><option value="visit">Visit status</option><option value="city">City</option><option value="cuisine">Cuisine</option><option value="type">Type</option><option value="favorite">Favorites</option></select></label>
+<label class="move-field" id="moveChoiceLabel">Move to<select id="moveChoice"></select></label>
+<label class="move-field" id="moveTextLabel" hidden>Move to<input id="moveText" maxlength="90" placeholder="Choose or enter a name"></label>
+<p class="error" id="moveError" role="alert"></p>
+<div class="dialog-actions"><button class="secondary" type="button" id="cancelMove">Cancel</button><button class="primary" type="submit" id="confirmMove">Move selected</button></div>
+</form>
+</dialog>
+<dialog id="deleteDialog" aria-labelledby="deleteTitle" aria-describedby="deleteMessage">
+<form id="deleteForm">
+<div class="dialog-heading"><h2 id="deleteTitle">Delete restaurant?</h2></div>
+<p id="deleteMessage"></p>
+<p class="error" id="deleteError" role="alert"></p>
+<div class="dialog-actions"><button class="secondary" type="button" id="cancelDelete" autofocus>Cancel</button><button class="primary delete-confirm" type="submit" id="confirmDelete">Delete restaurant</button></div>
+</form>
+</dialog>
+<dialog id="importer" aria-labelledby="importTitle">
+<form id="importForm">
+<div class="dialog-heading"><h2 id="importTitle">Import Google Maps favorites</h2><button type="button" class="icon-button" id="closeImport" aria-label="Close import"><svg><use href="#close"/></svg></button></div>
+<ol class="import-steps"><li>In <a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">Google Takeout</a>, select <strong>Saved</strong> and create an export.</li><li>Unzip the export and find your list CSV in <strong>Takeout / Saved</strong>.</li><li>Choose the CSV below. Foodiary will try to fill in the city, cuisine, and type.</li></ol>
+<label class="import-file">Saved list CSV<input type="file" id="csvFile" accept=".csv,text/csv" required></label>
+<div class="form-row import-options"><label>City for this list <span class="optional">(optional)</span><input id="importCity" maxlength="90" placeholder="e.g. Chennai"></label><label>Visit status<select id="importVisit"><option value="">Unmarked</option><option value="want">Want to go</option><option value="visited">I’ve been</option></select></label></div>
+<button id="useListCity" class="quiet" type="button" hidden></button>
+<p class="local-note">Missing public place details may come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>.</p>
+<p id="importProgress" class="save-status" role="status"></p>
+<p class="error" id="importError" role="alert"></p>
+<div class="dialog-actions import-actions"><button class="secondary" id="fillExisting" type="button" hidden>Find missing details</button><button class="secondary" id="skipLookup" type="button" hidden>Skip lookup</button><button class="primary" id="importSubmit" type="submit">Import favorites</button></div>
+</form>
+</dialog>
+<template id="cardTemplate">
+<article class="card"><label class="card-selection" hidden><input type="checkbox"></label><a class="card-cover" data-view><div class="cover-icon"></div></a><button class="favorite icon-button" type="button"></button><div class="card-copy"><div class="card-meta"><span class="place-city"></span><span class="example" hidden>Example</span></div><h3><a data-view></a></h3><div class="tags"><span class="cuisine-tag"></span><span class="type-tag"></span><span class="visit-tag" hidden></span><span class="card-rating" role="img" hidden></span></div><p class="ordered" hidden><span>What I got</span><strong></strong></p></div></article>
+</template>
+</body></html>
